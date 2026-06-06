@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Новости - ГеоМонитор{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-newspaper"></i> Новости геоэкологии</h2>
+
+<div class="row">
+    {% if news %}
+        {% for item in news %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <span class="fs-2">{{ item.image or '📰' }}</span>
+                    <span class="badge bg-primary ms-2">{{ item.category }}</span>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ item.title }}</h5>
+                    <p class="card-text text-muted">{{ item.summary }}</p>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <small class="text-primary">
+                            <i class="bi bi-building"></i> {{ item.source }}
+                        </small>
+                        <small class="text-muted">
+                            <i class="bi bi-clock"></i> {{ item.published_at[:10] if item.published_at else '' }}
+                        </small>
+                    </div>
+                </div>
+                <div class="card-footer bg-white">
+                    <a href="{{ item.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-box-arrow-up-right"></i> Читать далее
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Новости временно недоступны
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Вход - ГеоМонитор{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="col-md-5">
+        <div class="card shadow-lg">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <i class="bi bi-map display-4 text-primary"></i>
+                    <h2 class="mt-3">ГеоМонитор</h2>
+                    <p class="text-muted">Система мониторинга Академгородка</p>
+                </div>
+                
+                <form method="POST" action="{{ url_for('login') }}">
+                    <div class="mb-3">
+                        <label class="form-label">Логин</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input type="text" name="login" class="form-control" placeholder="Введите логин" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Пароль</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input type="password" name="password" class="form-control" placeholder="Введите пароль" required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 py-2">
+                        <i class="bi bi-box-arrow-in-right"></i> Войти
+                    </button>
+                </form>
+                
+                <div class="mt-4 text-center text-muted small">
+                    <p>Дефолтные учетные записи:</p>
+                    <p><strong>admin / admin123</strong> (администратор)</p>
+                    <p><strong>viewer / viewer123</strong> (просмотр)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

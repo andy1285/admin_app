@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Аномалии - ГеоМонитор{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-exclamation-triangle"></i> Аномалии и нарушения</h2>
+
+<!-- Статистика -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-danger text-white">
+            <div class="card-body text-center">
+                <h3>{{ anomalies.total_danger or 0 }}</h3>
+                <p>Всего нарушений</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-warning text-dark">
+            <div class="card-body text-center">
+                <h3>{{ anomalies.day.count or 0 }}</h3>
+                <p>Дневных нарушений</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h3>{{ anomalies.night.count or 0 }}</h3>
+                <p>Ночных нарушений</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Последние аномалии -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <i class="bi bi-sun"></i> Дневные нарушения (06:00-23:00)
+            </div>
+            <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                {% if anomalies.day.data %}
+                <div class="list-group list-group-flush">
+                    {% for anomaly in anomalies.day.data[:20] %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ anomaly.sensor_name }}</strong>
+                                <br><small class="text-muted">{{ anomaly.anomaly_type }}</small>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-danger">{{ anomaly.noise_level|round(1) }} дБ</span>
+                                <br><small class="text-muted">{{ anomaly.measured_at[:16] if anomaly.measured_at else '-' }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center">Нарушений не обнаружено</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <i class="bi bi-moon"></i> Ночные нарушения (23:00-06:00)
+            </div>
+            <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                {% if anomalies.night.data %}
+                <div class="list-group list-group-flush">
+                    {% for anomaly in anomalies.night.data[:20] %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ anomaly.sensor_name }}</strong>
+                                <br><small class="text-muted">{{ anomaly.anomaly_type }}</small>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-danger">{{ anomaly.noise_level|round(1) }} дБ</span>
+                                <br><small class="text-muted">{{ anomaly.measured_at[:16] if anomaly.measured_at else '-' }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center">Нарушений не обнаружено</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

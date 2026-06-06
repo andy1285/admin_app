@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}MiniSEED - ГеоМонитор{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-hdd-network"></i> Мониторинг MiniSEED</h2>
+
+<!-- Статус системы -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                Статус системы мониторинга
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h5>📡 WebSocket клиенты</h5>
+                        <p class="display-6">{{ status.websocket_clients or 0 }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h5>📁 Всего обработано файлов</h5>
+                        <p class="display-6">{{ status.total_processed or 0 }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h5>🟢 Статус</h5>
+                        <p class="display-6">
+                            <span class="badge bg-success">Активен</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Станции -->
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-broadcast"></i> Станции MiniSEED
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID станции</th>
+                        <th>Папка данных</th>
+                        <th>Обработано файлов</th>
+                        <th>Статус папки</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for station in stations %}
+                    <tr>
+                        <td><strong>{{ station.station_id }}</strong></td>
+                        <td><code>{{ station.folder }}</code></td>
+                        <td>
+                            <span class="badge bg-primary">{{ station.processed_count }}</span>
+                        </td>
+                        <td>
+                            {% if station.exists %}
+                            <span class="badge bg-success">✓ Существует</span>
+                            {% else %}
+                            <span class="badge bg-danger">✗ Не найдена</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Подключение WebSocket -->
+<div class="card mt-4">
+    <div class="card-header">
+        <i class="bi bi-plug"></i> Real-time подключение
+    </div>
+    <div class="card-body">
+        <p>Подключитесь к WebSocket для получения данных в реальном времени:</p>
+        <code>ws://localhost:8000/ws/mseed</code>
+        <div class="mt-3">
+            <button class="btn btn-primary" id="connectWs">
+                <i class="bi bi-wifi"></i> Подключиться
+            </button>
+            <button class="btn btn-secondary" id="disconnectWs" disabled>
+                <i class="bi bi-wifi-off"></i> Отключиться
+            </button>
+            <span id="wsStatus" class="ms-3 text-muted">Отключено</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let websocket = null;
+
+document.getElementById('connectWs').addEventListener('click', function() {
+    websocket = new WebSocket('ws://' + window.location.host + '/ws/mseed');
+    
+    websocket.onopen = function() {
+        document.getElementById('wsStatus').textContent = 'Подключено';
+        document.getElementById('wsStatus').className = 'ms-3 text-success';
+        document.getElementById('connectWs').disabled = true;
+        document.getElementById('disconnectWs').disabled = false;
+    };
+    
+    websocket.onclose = function() {
+        document.getElementById('wsStatus').textContent = 'Отключено';
+        document.getElementById('wsStatus').className = 'ms-3 text-muted';
+        document.getElementById('connectWs').disabled = false;
+        document.getElementById('disconnectWs').disabled = true;
+    };
+});
+
+document.getElementById('disconnectWs').addEventListener('click', function() {
+    if (websocket) {
+        websocket.close();
+    }
+});
+</script>
+{% endblock %}

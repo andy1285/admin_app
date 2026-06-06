@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Вибрации Байкал - ГеоМонитор{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-activity"></i> Мониторинг вибраций (Байкал-8)</h2>
+
+<!-- Текущее значение -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                Текущий уровень вибрации
+            </div>
+            <div class="card-body text-center py-5">
+                <h1 class="display-1 mb-3">
+                    {% if latest and latest.vibration_level %}
+                    {{ "%.4f"|format(latest.vibration_level) }}
+                    {% else %}
+                    0.0000
+                    {% endif %}
+                </h1>
+                <p class="lead">мм/с</p>
+                {% if latest and latest.is_anomaly %}
+                <div class="alert alert-danger d-inline-block mt-3">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>ПРЕВЫШЕНИЕ НОРМЫ!</strong>
+                </div>
+                {% else %}
+                <div class="alert alert-success d-inline-block mt-3">
+                    <i class="bi bi-check-circle"></i>
+                    <strong>В пределах нормы</strong>
+                </div>
+                {% endif %}
+                <p class="text-muted mt-3">
+                    {% if latest and latest.timestamp %}
+                    Последнее измерение: {{ latest.timestamp[:19] }}
+                    {% elif latest and latest.measured_at %}
+                    Последнее измерение: {{ latest.measured_at[:19] }}
+                    {% else %}
+                    Последнее измерение: Нет данных
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Статистика -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h3>{{ stats.total if stats and stats.total else 0 }}</h3>
+                <p>Аномалий за 24ч</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">Информация</div>
+            <div class="card-body">
+                <p><strong>Датчик:</strong> Байкал-8 (NT.B8)</p>
+                <p><strong>Канал:</strong> CH3 (вертикальная компонента)</p>
+                <p><strong>Частота дискретизации:</strong> 2000 Гц</p>
+                <p><strong>Порог аномалии:</strong> > 1.0 мм/с</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- История -->
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-clock-history"></i> История измерений
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover">
+                <thead>
+                    <tr>
+                        <th>Время</th>
+                        <th>Уровень вибрации (мм/с)</th>
+                        <th>Файл</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if history and history|length > 0 %}
+                        {% for item in history[-20:] %}
+                        <tr>
+                            <td>{{ item.timestamp[:19] if item.timestamp else (item.measured_at[:19] if item.measured_at else '-') }}</td>
+                            <td><strong>{{ "%.4f"|format(item.vibration_level) }}</strong></td>
+                            <td><code>{{ item.filename if item.filename else '-' }}</code></td>
+                            <td>
+                                {% if item.vibration_level is defined and item.vibration_level > 1.0 %}
+                                <span class="badge bg-danger">Аномалия</span>
+                                {% elif item.is_anomaly %}
+                                <span class="badge bg-danger">Аномалия</span>
+                                {% else %}
+                                <span class="badge bg-success">Норма</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">Нет данных</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

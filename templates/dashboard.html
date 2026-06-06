@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}Дашборд - ГеоМонитор{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">
+    <i class="bi bi-speedometer2"></i> 
+    Панель управления
+    <small class="text-muted fs-6">Добро пожаловать, {{ user.full_name or user.login }}!</small>
+</h2>
+
+{% if error %}
+<div class="alert alert-danger">
+    <i class="bi bi-exclamation-circle"></i> {{ error }}
+</div>
+{% endif %}
+
+<!-- Статистика -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3 class="mb-0">{{ sensors_count.total }}</h3>
+                        <small>Всего датчиков</small>
+                    </div>
+                    <i class="bi bi-broadcast display-6 opacity-50"></i>
+                </div>
+                <div class="mt-2">
+                    <small>Активных: {{ sensors_count.active }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3 class="mb-0">{{ measurements.total_measurements }}</h3>
+                        <small>Измерений (24ч)</small>
+                    </div>
+                    <i class="bi bi-graph-up display-6 opacity-50"></i>
+                </div>
+                <div class="mt-2">
+                    <small>Ср. шум: {{ measurements.average_noise|round(1) }} дБ</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card bg-warning text-dark">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3 class="mb-0">{{ anomalies.anomalies_today }}</h3>
+                        <small>Аномалий сегодня</small>
+                    </div>
+                    <i class="bi bi-exclamation-triangle display-6 opacity-50"></i>
+                </div>
+                <div class="mt-2">
+                    <small>Всего: {{ anomalies.total_danger }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3 class="mb-0">{{ "%.3f"|format(vibration.vibration_level if vibration and vibration.vibration_level else 0) }}</h3>
+                        <small>Вибрация (Байкал)</small>
+                    </div>
+                    <i class="bi bi-activity display-6 opacity-50"></i>
+                </div>
+                <div class="mt-2">
+                    {% if vibration and vibration.is_anomaly %}
+                    <span class="badge bg-danger">Аномалия!</span>
+                    {% else %}
+                    <span class="badge bg-light text-success">Норма</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Последние измерения и новости -->
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clock-history"></i> Последние измерения
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Датчик</th>
+                                <th>Шум (дБ)</th>
+                                <th>Температура</th>
+                                <th>Влажность</th>
+                                <th>Время</th>
+                                <th>Статус</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for m in latest_measurements[:10] %}
+                            <tr>
+                                <td>
+                                    <strong>{{ m.sensor_name }}</strong>
+                                    <br><small class="text-muted">{{ m.sensor_type }}</small>
+                                </td>
+                                <td>
+                                    {% if m.noise_level %}
+                                    {{ m.noise_level|round(1) }}
+                                    {% else %}-{% endif %}
+                                </td>
+                                <td>
+                                    {% if m.temperature %}
+                                    {{ m.temperature|round(1) }}°C
+                                    {% else %}-{% endif %}
+                                </td>
+                                <td>
+                                    {% if m.humidity %}
+                                    {{ m.humidity|round(1) }}%
+                                    {% else %}-{% endif %}
+                                </td>
+                                <td>
+                                    {% if m.measured_at %}
+                                    {{ m.measured_at[:16] }}
+                                    {% else %}-{% endif %}
+                                </td>
+                                <td>
+                                    {% if m.is_anomaly %}
+                                    <span class="badge bg-danger badge-status">Аномалия</span>
+                                    {% else %}
+                                    <span class="badge bg-success badge-status">Норма</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">Нет данных</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Новости -->
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-newspaper"></i> Новости
+            </div>
+            <div class="card-body" style="max-height: 500px; overflow-y: auto;">
+                {% if news %}
+                    {% for item in news[:5] %}
+                    <div class="mb-3 pb-3 {% if not loop.last %}border-bottom{% endif %}">
+                        <h6 class="mb-1">{{ item.title }}</h6>
+                        <p class="small text-muted mb-1">{{ item.summary[:100] if item.summary else '' }}...</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-primary">{{ item.source }}</small>
+                            <small class="text-muted">{{ item.published_at[:10] if item.published_at else '' }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">Нет новостей</p>
+                {% endif %}
+                <a href="{{ url_for('news') }}" class="btn btn-sm btn-outline-primary w-100">
+                    Все новости
+                </a>
+            </div>
+        </div>
+
+        <!-- Быстрые ссылки -->
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-link-45deg"></i> Быстрый доступ
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <a href="{{ url_for('sensors') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-broadcast"></i> Все датчики
+                    </a>
+                    <a href="{{ url_for('anomalies') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-exclamation-triangle"></i> Аномалии
+                    </a>
+                    <a href="{{ url_for('vibration') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-activity"></i> Вибрации Байкал
+                    </a>
+                    <a href="{{ url_for('mseed') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-hdd-network"></i> MiniSEED мониторинг
+                    </a>
+                    {% if user and user.role == 'admin' %}
+                    <a href="{{ url_for('users') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-people"></i> Пользователи
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Датчики - ГеоМонитор{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-broadcast"></i> Датчики мониторинга</h2>
+    {% if user and user.role == 'admin' %}
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addSensorModal">
+        <i class="bi bi-plus-circle"></i> Добавить датчик
+    </button>
+    {% endif %}
+</div>
+
+<div class="row">
+    {% if sensors %}
+        {% for sensor in sensors %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <strong>{{ sensor.name }}</strong>
+                    <span class="badge bg-{{ 'success' if sensor.status == 'active' else 'secondary' }}">
+                        {{ sensor.status }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2"><i class="bi bi-geo-alt"></i> {{ sensor.address or 'Адрес не указан' }}</p>
+                    <p class="mb-2"><i class="bi bi-tag"></i> {{ sensor.sensor_id }}</p>
+                    <p class="mb-2"><i class="bi bi-hdd"></i> Тип: {{ sensor.sensor_type }}</p>
+                    <p class="mb-2">
+                        <i class="bi bi-geo"></i>
+                        {{ sensor.latitude|round(4) }}, {{ sensor.longitude|round(4) }}
+                    </p>
+                    {% if sensor.description %}
+                    <p class="text-muted small">{{ sensor.description }}</p>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <a href="{{ url_for('sensor_detail', sensor_id=sensor.sensor_id) }}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-eye"></i> Подробнее
+                    </a>
+                    {% if user and user.role == 'admin' %}
+                    <button class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#editSensorModal{{ sensor.id }}">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if user and user.role == 'admin' %}
+        <!-- Модальное окно редактирования -->
+        <div class="modal fade" id="editSensorModal{{ sensor.id }}" tabindex="-1">
+            <div class="modal-dialog">
+                <form action="{{ url_for('proxy_edit_sensor', sensor_id=sensor.sensor_id) }}" method="POST" class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Редактировать датчик</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="sensor_id" value="{{ sensor.sensor_id }}">
+                        <div class="mb-3">
+                            <label class="form-label">Название</label>
+                            <input type="text" name="name" class="form-control" value="{{ sensor.name }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Адрес</label>
+                            <input type="text" name="address" class="form-control" value="{{ sensor.address or '' }}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Статус</label>
+                            <select name="status" class="form-select">
+                                <option value="active" {% if sensor.status=='active' %}selected{% endif %}>Активен</option>
+                                <option value="maintenance" {% if sensor.status=='maintenance' %}selected{% endif %}>На обслуживании</option>
+                                <option value="offline" {% if sensor.status=='offline' %}selected{% endif %}>Оффлайн</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Датчики не найдены
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% if user and user.role == 'admin' %}
+<!-- Модальное окно добавления -->
+<div class="modal fade" id="addSensorModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form action="/api/sensors/create" method="POST" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Добавить датчик</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">ID датчика</label>
+                    <input type="text" name="sensor_id" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Название</label>
+                    <input type="text" name="name" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Адрес</label>
+                    <input type="text" name="address" class="form-control">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Тип</label>
+                    <select name="sensor_type" class="form-select">
+                        <option value="noise">Шум</option>
+                        <option value="vibration">Вибрация</option>
+                        <option value="weather">Погода</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Широта</label>
+                        <input type="number" step="0.0001" name="latitude" class="form-control" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Долгота</label>
+                        <input type="number" step="0.0001" name="longitude" class="form-control" required>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="submit" class="btn btn-primary">Добавить</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
