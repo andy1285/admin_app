@@ -80,7 +80,7 @@
                                     <td>{{ "%.1f"|format(m.humidity|float) if m.humidity else '-' }}%</td>
                                     <td>
                                         {% if m.is_anomaly %}
-                                        <span class="badge bg-danger">Аномалия</span>
+                                        <span class="badge bg-danger">Нарушение</span>
                                         {% else %}
                                         <span class="badge bg-success">Норма</span>
                                         {% endif %}

@@ -51,7 +51,7 @@
         <div class="card bg-info text-white">
             <div class="card-body text-center">
                 <h3>{{ stats.total if stats and stats.total else 0 }}</h3>
-                <p>Аномалий за 24ч</p>
+                <p>Нарушений за 24ч</p>
             </div>
         </div>
     </div>
@@ -62,7 +62,7 @@
                 <p><strong>Датчик:</strong> Байкал-8 (NT.B8)</p>
                 <p><strong>Канал:</strong> CH3 (вертикальная компонента)</p>
                 <p><strong>Частота дискретизации:</strong> 2000 Гц</p>
-                <p><strong>Порог аномалии:</strong> > 1.0 мм/с</p>
+                <p><strong>Порог нарушения:</strong> > 1.0 мм/с</p>
             </div>
         </div>
     </div>
@@ -93,9 +93,9 @@
                             <td><code>{{ item.filename if item.filename else '-' }}</code></td>
                             <td>
                                 {% if item.vibration_level is defined and item.vibration_level > 1.0 %}
-                                <span class="badge bg-danger">Аномалия</span>
+                                <span class="badge bg-danger">Нарушение</span>
                                 {% elif item.is_anomaly %}
-                                <span class="badge bg-danger">Аномалия</span>
+                                <span class="badge bg-danger">Нарушение</span>
                                 {% else %}
                                 <span class="badge bg-success">Норма</span>
                                 {% endif %}

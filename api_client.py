@@ -138,19 +138,19 @@ class APIClient:
         return self._request('GET', '/api/measurements/stats',
                              params={'hours': hours})
 
-    # ========== АНОМАЛИИ ==========
+    # ========== НАРУШЕНИЯ ==========
 
     def get_recent_anomalies(self, limit: int = 10) -> Dict:
-        """Последние аномалии"""
+        """Последние нарушения"""
         return self._request('GET', '/api/anomalies/recent',
                              params={'limit': limit})
 
     def get_anomalies_today(self) -> Dict:
-        """Аномалии за сегодня"""
+        """Нарушения за сегодня"""
         return self._request('GET', '/api/anomalies/today')
 
     def get_anomaly_stats(self) -> Dict:
-        """Статистика аномалий"""
+        """Статистика нарушений"""
         return self._request('GET', '/api/anomalies/stats')
 
     # ========== MINISEED ==========
